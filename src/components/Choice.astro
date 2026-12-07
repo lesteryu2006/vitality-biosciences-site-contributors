@@ -1,0 +1,41 @@
+---
+/**
+ * A pick-one menu in the site's style: a button showing the current choice and a list under it, as News' Topic menu.
+ * The button is as wide as its widest choice, so it never changes size when the choice changes. On a phone it is the
+ * phone's own picker instead (a native select styled like the button, at 16px so iOS does not zoom in), which is
+ * easier to use with a thumb. The page's own script wires both up by `data-choice`; with no script they show the first
+ * option.
+ */
+import Icon from "./Icon.astro";
+interface Props { name: string; label: string; options: { value: string; label: string }[]; align?: "left" | "right"; class?: string }
+const { name, label, options, align = "left", class: cls = "" } = Astro.props;
+---
+<div class:list={["relative min-w-0", cls]} data-choice={name}>
+  <div class="relative sm:hidden">
+    <select aria-label={label} data-choice-select
+      class="h-9 max-w-full appearance-none rounded-[9px] border border-line bg-white pr-8 pl-3 font-display text-[1rem] text-ink">
+      {options.map((o) => <option value={o.value}>{o.label}</option>)}
+    </select>
+    <Icon name="chevron" size={14} class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted" />
+  </div>
+  <button type="button" aria-haspopup="listbox" aria-expanded="false" aria-label={label} data-choice-button
+    class="hidden h-9 items-center justify-between gap-2 rounded-[9px] border border-line bg-white pr-2.5 pl-3 font-display text-[0.92rem] text-ink transition-colors hover:border-ink/40 sm:inline-flex">
+    {/* Every choice sits in the same cell, unseen, so the cell is as wide as the longest; the current one shows on top. */}
+    <span class="grid text-left">
+      {options.map((o) => <span aria-hidden="true" class="invisible col-start-1 row-start-1 whitespace-nowrap">{o.label}</span>)}
+      <span data-choice-label class="col-start-1 row-start-1 whitespace-nowrap">{options[0].label}</span>
+    </span>
+    <Icon name="chevron" size={14} class="shrink-0 text-muted" />
+  </button>
+  <ul role="listbox" aria-label={label} data-choice-list
+    class:list={["float absolute top-full z-30 mt-1.5 hidden min-w-full w-max max-w-[16rem] p-1", align === "right" ? "right-0" : "left-0"]}>
+    {options.map((o, i) => (
+      <li>
+        <button type="button" role="option" aria-selected={i === 0 ? "true" : "false"} data-value={o.value}
+          class="flex w-full items-center justify-between gap-4 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-left font-display text-[0.92rem] text-ink hover:bg-sage-50 aria-selected:text-forest [&[aria-selected=false]>svg]:invisible">
+          {o.label}<Icon name="check" size={13} />
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>

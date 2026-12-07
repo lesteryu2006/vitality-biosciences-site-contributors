@@ -1,0 +1,169 @@
+---
+/**
+ * Home. Everything shows at once; nothing is hidden behind a click. The Mission Peak photo fills a rounded hero panel
+ * just below the floating nav bar, the same width as it, and the first sheet floats up over its lower edge. Then: "Science for service." with a pinned photo cluster, the three pillars (Science,
+ * Leadership, Service) as staggered floating cards, the promise, the fields Vitality's service reaches (prints on a green pinboard), joining and
+ * supporting, and the latest news last. Fonts are the Google Site's (Caudex, Libre Baskerville).
+ */
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import Photo from "../components/Photo.astro";
+import NewsCard from "../components/NewsCard.astro";
+import { SITE, MISSION, PILLARS, ADMISSIONS, FIELDS } from "../data/site";
+import { STORIES } from "../data/stories";
+
+const figures = [
+  { value: "2022", label: "Founded" },
+  { value: "16–20", label: "Members" },
+  { value: "5–7", label: "Admitted Each Year" },
+];
+const pillarPhotos: Record<string, { src: string; alt: string; position?: string }> = {
+  science: { src: "/photos/lab-pipetting.webp", alt: "A member pipetting at the bench", position: "center 30%" },
+  leadership: { src: "/photos/forestry-study.webp", alt: "Members working out a plan together", position: "center 35%" },
+  service: { src: "/photos/workshop-mai-teaching.webp", alt: "Mai teaching grades 6–8 in the lab", position: "center 40%" },
+};
+const pinned = [
+  { src: "/photos/fall-lab-2.webp", alt: "Members at work in the Vitality lab", cls: "left-0 top-[2%] w-[64%] -rotate-[3deg]" },
+  { src: "/photos/leaf-farm-1.webp", alt: "LEAF urban farm, where members volunteered", cls: "right-0 top-[20%] w-[50%] rotate-[4deg]" },
+  { src: "/photos/park-booth.webp", alt: "Crafts at Vitality's Science in the Park booth", cls: "left-[14%] bottom-0 w-[48%] -rotate-[1.5deg]" },
+];
+---
+<Layout fullTitle="Vitality Biosciences Bay Area · Science for Service in Fremont" image="/photos/mission-peak.webp">
+  <!-- Hero -->
+  <section class="px-3 pt-3 sm:px-4">
+   <div class="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[20px] bg-night text-white">
+    <picture>
+      <source media="(max-width: 800px)" srcset="/photos/mission-peak-1200.webp" />
+      <img src="/photos/mission-peak.webp" alt="The view over Fremont and San Francisco Bay" class="hero-drift absolute inset-0 -z-20 h-full w-full object-cover object-[50%_55%]" fetchpriority="high" />
+    </picture>
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(12_28_20/0.12)_0%,rgb(12_28_20/0.05)_30%,rgb(12_28_20/0.30)_60%,rgb(12_28_20/0.55)_100%)]"></div>
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(12_28_20/0.45)_0%,rgb(12_28_20/0)_60%)]"></div>
+    <div class="wrap flex min-h-[max(540px,calc(88vh-80px))] flex-col justify-end pt-24 pb-32 md:pb-44">
+      <h1 class="text-[3.2rem] leading-[1] [text-shadow:0_2px_24px_rgb(0_0_0/0.35)] sm:text-[4.6rem] md:text-[6rem]">Vitality Biosciences<span class="block text-sage-100">Bay Area</span></h1>
+      <p class="mt-6 max-w-2xl font-body text-[1.25rem] italic text-white/95 [text-shadow:0_1px_12px_rgb(0_0_0/0.4)] md:text-[1.55rem]">{SITE.motto}</p>
+    </div>
+   </div>
+  </section>
+
+  <!-- Science for service, with pinned photos; the sheet floats up over the hero's lower edge -->
+  <section class="wrap relative z-10 -mt-20 md:-mt-28">
+    <div class="sheet grid items-center gap-12 p-7 md:grid-cols-[1fr_1.05fr] md:gap-14 md:p-14">
+      <div>
+        <p class="text-[0.95rem] text-forest">What Is Vitality</p>
+        <h2 class="mt-2 text-[2.6rem] md:text-[3.4rem]">Science for <span class="scribble whitespace-nowrap">service</span></h2>
+        <p class="mt-6 text-[1.1rem] leading-[1.8] text-ink md:text-[1.18rem]">{MISSION.lead}</p>
+        <dl class="mt-8 grid grid-cols-3 divide-x divide-line border-y border-line">
+          {figures.map((f) => (
+            <div class="flex flex-col px-3 py-4 first:pl-0">
+              <dt class="mt-1.5 text-[0.85rem] leading-snug text-muted">{f.label}</dt>
+              <dd class="order-first whitespace-nowrap font-display text-[1.7rem] leading-none text-forest md:text-[2.1rem]">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href="/about" class="btn btn-outline mt-8">About Vitality<Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="relative h-[340px] sm:h-[440px] md:h-[470px]">
+        {pinned.map((p) => (
+          <figure class:list={["pinned absolute", p.cls]}>
+            <img src={p.src} alt={p.alt} loading="lazy" sizes="(min-width: 1024px) 400px, 60vw" style="aspect-ratio:4 / 3" />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Three pillars: staggered floating cards, all shown -->
+  <section class="wrap mt-20 md:mt-28">
+    <div class="rule-head"><h2>Three Pillars</h2></div>
+    <div class="mt-8 grid gap-6 md:grid-cols-3 md:items-start">
+      {PILLARS.items.map((p, i) => (
+        <a href={`/about#${p.key}`} class:list={["sheet lift group flex flex-col p-3", i === 1 && "md:mt-14"]}>
+          <Photo src={pillarPhotos[p.key].src} alt={pillarPhotos[p.key].alt} ratio="4 / 3" position={pillarPhotos[p.key].position} class="!rounded-[12px]" sizes="(min-width: 768px) 33vw, 100vw" />
+          <div class="px-4 pt-5 pb-4">
+            <h3 class="text-[1.85rem] group-hover:text-forest">{p.title}</h3>
+            <p class="mt-2 text-[0.97rem] leading-relaxed text-slate">{p.summary}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- The promise -->
+  <section class="px-3 pt-24 sm:px-4 md:pt-32">
+    <div class="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[20px] px-6 py-24 text-center text-white md:py-32">
+      <img src="/photos/forestry-amphitheater.webp" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover" loading="lazy" />
+      <div class="absolute inset-0 -z-10 bg-forest-900/75"></div>
+      <blockquote class="mx-auto max-w-3xl font-body text-[1.45rem] leading-relaxed italic md:text-[1.9rem]">{PILLARS.promise}</blockquote>
+      <a href="/offer" class="btn btn-outline-light mt-10">Offer Of Vitality</a>
+    </div>
+  </section>
+
+  <!-- Service across fields: prints taped to a green fabric pinboard, one per field, in a staggered row; on phones
+       one row of same-size prints to swipe through, the centered one straightening as it arrives -->
+  <section class="wrap mt-20 md:mt-28">
+    <div class="rule-head"><h2>Service Across Fields</h2></div>
+    <div class="board mt-8 rounded-[20px] px-4 pt-8 pb-2 sm:px-8 sm:pt-12 sm:pb-10 md:px-10 md:pt-14 md:pb-16">
+      <ul class="field-track items-start sm:flex sm:flex-wrap sm:justify-center sm:gap-x-[4%] sm:gap-y-10 lg:flex-nowrap lg:gap-x-[1.6%] max-sm:relative max-sm:-mx-4 max-sm:flex max-sm:gap-4 max-sm:overflow-x-auto max-sm:overscroll-x-none max-sm:snap-x max-sm:snap-mandatory max-sm:pt-4 max-sm:pb-10 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden max-sm:before:block max-sm:before:w-[calc(19%-1rem)] max-sm:before:shrink-0 max-sm:before:content-[''] max-sm:after:block max-sm:after:w-[calc(19%-1rem)] max-sm:after:shrink-0 max-sm:after:content-['']" data-card-track>
+        {FIELDS.map((f, i) => (
+          <li class:list={["pinned polaroid sm:w-[21%] lg:w-auto lg:flex-1 max-sm:w-[62%] max-sm:shrink-0 max-sm:snap-center max-sm:[&>p]:text-[1.02rem]", i % 2 === 1 && "lg:mt-12"]} style={`--tilt:${[-3, 2.5, -1.5, 3, -2.5, 1.5, -2][i % 7]}deg`}>
+            <img src={f.photo} alt="" loading="lazy" sizes="(min-width: 1024px) 280px, 45vw" style={`aspect-ratio:4 / 5;object-position:${f.position ?? "center"}`} />
+            <p>{f.name}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Join and support -->
+  <section class="wrap mt-20 grid gap-6 md:mt-28 md:grid-cols-2">
+    <div class="sheet grid overflow-hidden sm:grid-cols-[1fr_0.8fr]">
+      <div class="flex flex-col p-8 md:p-10">
+        <h2 class="text-[2.2rem]">Join Vitality</h2>
+        <p class="mt-3 text-[1.02rem] leading-relaxed text-slate">Applications for the {ADMISSIONS.season} season open soon. We look for people who want to serve their community through science.</p>
+        <div class="mt-auto pt-8"><a href="/apply" class="btn btn-primary">Admissions<Icon name="arrow" size={16} /></a></div>
+      </div>
+      <img src="/photos/members-together.webp" alt="Vitality members together" loading="lazy" sizes="(min-width: 640px) 40vw, 100vw" class="h-56 w-full object-cover sm:h-full" />
+    </div>
+    <div class="sheet grid overflow-hidden sm:grid-cols-[1fr_0.8fr]">
+      <div class="flex flex-col p-8 md:p-10">
+        <h2 class="text-[2.2rem]">Support Vitality</h2>
+        <p class="mt-3 text-[1.02rem] leading-relaxed text-slate">Fund our science for service. Gifts cover the lab supplies, equipment and travel that members use to serve.</p>
+        <div class="mt-auto pt-8"><a href="/support" class="btn btn-primary">Ways To Give<Icon name="arrow" size={16} /></a></div>
+      </div>
+      <img src="/photos/leaf-farm-2.webp" alt="LEAF urban farm, where members volunteered" loading="lazy" sizes="(min-width: 640px) 40vw, 100vw" class="h-56 w-full object-cover sm:h-full" />
+    </div>
+  </section>
+
+  <!-- Latest news, last: three cards; on phones one card at a time to swipe through (the five latest) -->
+  <section class="wrap mt-20 md:mt-28">
+    <div class="rule-head"><h2>News</h2><a href="/news" class="view-all">All News<Icon name="arrow" size={16} /></a></div>
+    <div class="news-track mt-8 grid gap-6 md:grid-cols-3 max-sm:relative max-sm:-mx-5 max-sm:flex max-sm:gap-3 max-sm:overflow-x-auto max-sm:overscroll-x-none max-sm:snap-x max-sm:snap-mandatory max-sm:pt-1 max-sm:pb-10 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden max-sm:before:block max-sm:before:w-7 max-sm:before:shrink-0 max-sm:before:content-[''] max-sm:after:block max-sm:after:w-7 max-sm:after:shrink-0 max-sm:after:content-['']" data-card-track>
+      {STORIES.slice(0, 5).map((s, i) => <NewsCard story={s} class:list={["max-sm:h-auto max-sm:w-[calc(100%-5rem)] max-sm:shrink-0 max-sm:snap-center", i >= 3 && "sm:hidden"]} />)}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Phones: rows of cards to swipe through (field prints, news). Each card's --off runs from 0 in the middle of its row
+  // to 1 a card away; the CSS uses it to straighten and grow the card that is arriving.
+  const phone = window.matchMedia("(max-width: 639.98px)");
+  for (const track of document.querySelectorAll<HTMLElement>("[data-card-track]")) {
+    const cards = [...track.children] as HTMLElement[];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!phone.matches) return;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      for (const c of cards) {
+        const off = Math.min(1, Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + gap));
+        c.style.setProperty("--off", off.toFixed(3));
+      }
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    track.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    phone.addEventListener("change", queue);
+    update();
+  }
+</script>

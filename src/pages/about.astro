@@ -1,0 +1,41 @@
+---
+/**
+ * About Vitality: who Vitality is, then the three pillars (Science, Leadership, Service), each with a print, on one
+ * page. /mission and /pillars forward here.
+ */
+import SectionPage from "../layouts/SectionPage.astro";
+import Print from "../components/Print.astro";
+import { MISSION, PILLARS } from "../data/site";
+const photos: Record<string, { src: string; alt: string; position?: string }> = {
+  science: { src: "/photos/lab-centrifuging.webp", alt: "A member using the centrifuge", position: "center 35%" },
+  leadership: { src: "/photos/santa-cruz-02.webp", alt: "Members planning their work together", position: "center 40%" },
+  service: { src: "/photos/workshop-mai-gel-demo.webp", alt: "Mai teaching workshop participants", position: "center 35%" },
+};
+---
+<SectionPage title="About Vitality" description="About Vitality Biosciences Bay Area: an independent nonprofit in Fremont, California, run by its members, with a BSL-2 lab, a research group and a competition team." photo="/photos/fall-lab-2.webp" photoAlt="Members in the Vitality lab">
+  <div class="grid items-start gap-10 md:grid-cols-[1.2fr_0.8fr] md:gap-16">
+    <div>
+      <p class="text-[1.25rem] leading-[1.7] text-ink md:text-[1.38rem]">{MISSION.lead}</p>
+      {MISSION.body.map((p) => <p class="mt-6 text-[1.05rem] leading-[1.85] text-slate">{p}</p>)}
+    </div>
+    <Print src="/photos/lab-session-wide.webp" alt="Members during a lab session" ratio="4 / 5" tilt="right" position="center 40%" class="mx-auto w-full max-w-[340px]" />
+  </div>
+
+  <section id="pillars" class="mt-20 border-t border-line pt-14">
+    <h2 class="text-[2.3rem] md:text-[2.8rem]">Three Pillars</h2>
+    <p class="mt-3 max-w-2xl text-[1.05rem] leading-[1.85] text-slate">{PILLARS.intro}</p>
+    {PILLARS.items.map((p, i) => (
+      <article id={p.key} class:list={["mt-14 grid items-center gap-8 md:gap-14", i % 2 === 1 ? "md:grid-cols-[1fr_minmax(0,300px)]" : "md:grid-cols-[minmax(0,300px)_1fr]"]}>
+        <div class:list={["mx-auto w-full max-w-[300px]", i % 2 === 1 && "md:order-2"]}>
+          <Print src={photos[p.key].src} alt={photos[p.key].alt} ratio="4 / 5" position={photos[p.key].position} tilt={i % 2 === 1 ? "right" : "left"} />
+        </div>
+        <div>
+          <h3 class="text-[2.1rem] md:text-[2.5rem]">{p.title}</h3>
+          <p class="mt-3 max-w-2xl font-body text-[1.12rem] italic leading-relaxed text-forest-700">{p.summary}</p>
+          <p class="mt-4 max-w-2xl text-[1.02rem] leading-[1.9] text-[#2b2d2b]">{p.body}</p>
+        </div>
+      </article>
+    ))}
+    <p class="balance mx-auto mt-20 max-w-2xl text-center font-body text-[1.5rem] leading-relaxed italic text-ink md:text-[1.8rem]">{PILLARS.promise}</p>
+  </section>
+</SectionPage>

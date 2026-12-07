@@ -1,0 +1,81 @@
+---
+/**
+ * Research Workshops: Vitality's service to Bay Area families. What a workshop is, the two summer 2026 sessions day
+ * by day, a parent's word, and how to hear about the next one.
+ */
+import SectionPage from "../layouts/SectionPage.astro";
+import Icon from "../components/Icon.astro";
+import Print from "../components/Print.astro";
+import { LINKS, mail } from "../data/site";
+
+const facts = [
+  { label: "For", value: "Grades 6–8" },
+  { label: "Length", value: "One week" },
+  { label: "Where", value: "BSL-2 laboratory, Fremont" },
+  { label: "Ends with", value: "A research paper and a presentation to families" },
+];
+const sessions = [
+  {
+    title: "Water Quality", n: "Session 1", photo: "/photos/workshops-01.webp",
+    alt: "Jake, Zain, and Jupveer, Session 1 participants, with Vitality researchers Cynthia and Rithika",
+    caption: "Jake, Zain, and Jupveer, Session 1 participants, with Vitality researchers Cynthia (left) and Rithika (right) after their final presentation.",
+    days: ["Lab safety and lab skills", "Dissolved oxygen, TDS, pH and culturing", "Nitrate and nitrite levels", "Titration, moles and molar mass", "Research paper and family presentation"],
+  },
+  {
+    title: "DNA Profiling", n: "Session 2", photo: "/photos/workshops-02.webp",
+    alt: "Session 2 participants Siya and Ayan introduce their final presentation",
+    caption: "Session 2 participants Siya and Ayan introduce their final presentation, on experiments with simulated human DNA, to their parents.",
+    days: ["Lab safety and lab skills", "PCR, DNA replication, mitosis and meiosis", "Gel electrophoresis and genetic fingerprints", "Identifying the culprit; research papers", "Final edits and family presentation"],
+  },
+];
+---
+<SectionPage title="Research Workshops" description="Research Workshops: Vitality's service to Bay Area families, teaching grades 6–8 hands-on science in a BSL-2 laboratory." photo="/photos/workshop-kylie-teaching.webp" photoAlt="Kylie teaching a research workshop">
+  <p class="max-w-3xl text-[1.3rem] leading-[1.65] text-ink md:text-[1.4rem]">Research Workshops are Vitality’s service to Bay Area families, taught by members in the lab.</p>
+
+  <dl class="mt-10 grid gap-x-8 gap-y-5 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-4">
+    {facts.map((f) => (
+      <div>
+        <dt class="text-[0.88rem] text-muted">{f.label}</dt>
+        <dd class="mt-1 font-display text-[1.15rem] leading-snug">{f.value}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <h2 class="mt-16 text-[2.1rem] md:text-[2.5rem]">Summer 2026</h2>
+  {sessions.map((s, i) => (
+    <article class="mt-10 grid gap-8 md:grid-cols-2 md:gap-12">
+      <div class:list={["self-start", i % 2 === 1 && "md:order-2"]}>
+        <Print src={s.photo} alt={s.alt} tilt={i % 2 === 1 ? "right" : "left"} />
+      </div>
+      <div>
+        <p class="text-[0.95rem] text-forest">{s.n}</p>
+        <h3 class="mt-1 text-[1.9rem]">{s.title}</h3>
+        <ol class="mt-5">
+          {s.days.map((d, n) => (
+            <li class="grid grid-cols-[4.5rem_1fr] gap-3 border-b border-line py-3 text-[0.98rem] last:border-0">
+              <span class="font-display text-sage">Day {n + 1}</span><span class="text-ink">{d}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </article>
+  ))}
+  <p class="mt-8"><a href="/news/summer-workshops-2026" class="more">Read Summer 2026 Recap<Icon name="arrow" size={16} /></a></p>
+
+  <figure class="mt-16 rounded-2xl bg-band px-8 py-12 text-center md:px-16">
+    <blockquote class="mx-auto max-w-2xl font-body text-[1.35rem] leading-relaxed italic text-ink md:text-[1.6rem]">“Hands-on experiments and learning the process . . . was an enjoyable learning experience.”</blockquote>
+    <figcaption class="mt-5 text-[0.95rem] text-muted">Parent, Summer 2026 Session 2</figcaption>
+  </figure>
+
+  <section class="mt-16 grid items-center gap-8 overflow-hidden rounded-2xl bg-sage-50 md:grid-cols-[1.1fr_0.9fr]">
+    <div class="px-7 py-9 md:px-10">
+      <h2 class="text-[2rem]">Next Workshop</h2>
+      <p class="mt-3 max-w-md text-slate">Dates are not set yet. Join the mailing list to hear when sign-up opens.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href={LINKS.workshopForm} class="btn btn-primary">Join Mailing List</a>
+        <a href={mail("Research workshops")} class="btn btn-outline">Email Us</a>
+      </div>
+    </div>
+    <img src="/photos/workshop-jake-pipetting.webp" alt="Jake pipetting during Session 1" sizes="(min-width: 768px) 50vw, 100vw" class="h-full max-h-[340px] w-full object-cover object-[center_30%]" loading="lazy" />
+  </section>
+</SectionPage>

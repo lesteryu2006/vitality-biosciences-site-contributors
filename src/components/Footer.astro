@@ -1,0 +1,44 @@
+---
+import Icon from "./Icon.astro";
+import { NAV, LINKS, SITE, mail } from "../data/site";
+const columns = NAV.filter((n) => n.items);
+---
+<footer class="px-3 pt-16 pb-3 sm:px-4">
+  <div class="mx-auto max-w-[1600px] overflow-hidden rounded-[20px] bg-forest-900 text-white/75">
+  <div class="wrap grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <div>
+      <a href="/" class="flex items-center gap-3">
+        <img src="/logo.png" alt="" class="h-11 w-11" />
+        <span class="flex flex-col leading-none">
+          <span class="font-display text-[1.3rem] text-white">Vitality Biosciences</span>
+          <span class="mt-1 font-display text-[0.68rem] tracking-[0.12em] text-sage uppercase">Bay Area</span>
+        </span>
+      </a>
+      <address class="mt-6 text-[0.92rem] leading-relaxed not-italic">
+        {SITE.place}<br />
+        <a href={mail("Question")} class="underline decoration-white/30 underline-offset-2 hover:text-white">{SITE.email}</a>
+      </address>
+      <div class="mt-6 flex gap-4">
+        <a href={SITE.instagram} class="hover:text-white" aria-label="Instagram"><Icon name="instagram" size={19} /></a>
+        <a href={SITE.facebook} class="hover:text-white" aria-label="Facebook"><Icon name="facebook" size={19} /></a>
+      </div>
+    </div>
+
+    {columns.map((c) => (
+      <div>
+        <p class="font-display text-[0.95rem] text-sage">{c.label}</p>
+        <ul class="mt-4 space-y-2 text-[0.9rem]">
+          {c.items!.map((i) => <li><a href={i.href} class="hover:text-white">{i.label}</a></li>)}
+          {c.label === "Admissions" && <><li><a href={LINKS.application} target="_blank" rel="noopener" class="hover:text-white">Application Portal</a></li><li><a href={LINKS.portal} target="_blank" rel="noopener" class="hover:text-white">Member Portal</a></li></>}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <div class="border-t border-white/10">
+    <div class="wrap flex flex-col gap-3 py-6 text-[0.8rem] text-white/55 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {new Date().getFullYear()} {SITE.name}. A program of <a href={SITE.institute} class="underline decoration-white/30 underline-offset-2 hover:text-white">Vitality</a>.</p>
+      <p class="flex gap-5"><a href="/support" class="hover:text-white">Support</a><a href={LINKS.privacy} target="_blank" rel="noopener" class="hover:text-white">Privacy</a><a href={LINKS.terms} target="_blank" rel="noopener" class="hover:text-white">Terms</a></p>
+    </div>
+  </div>
+  </div>
+</footer>

@@ -1,0 +1,15 @@
+---
+/** Offer Of Vitality: the ten commitments members make, each on its own tile, and the closing line. */
+import SectionPage from "../layouts/SectionPage.astro";
+import { OFFER } from "../data/site";
+---
+<SectionPage title="Offer Of Vitality" description={`The Offer of Vitality from Vitality Biosciences Bay Area, beginning: “${OFFER.lines[0]}”`} photo="/photos/forestry-amphitheater.webp" photoAlt="Vitality members together outdoors">
+  <ul class="grid gap-4 md:grid-cols-2">
+    {OFFER.lines.map((l, i) => (
+      <li class:list={["rounded-2xl px-7 py-6 md:px-8 md:py-7", i % 3 === 0 ? "bg-sage-50" : "bg-band"]}>
+        <p class="font-display text-[1.28rem] leading-snug text-ink md:text-[1.38rem]">{l}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="mx-auto mt-14 max-w-2xl text-center font-body text-[1.45rem] leading-relaxed italic text-forest-700 md:text-[1.7rem]">{OFFER.closing}</p>
+</SectionPage>

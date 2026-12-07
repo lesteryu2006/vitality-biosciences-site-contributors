@@ -1,0 +1,127 @@
+---
+/**
+ * Floating navigation bar: one rounded white bar held a little off the top of the page, with the logo, the five
+ * menus (drop-downs float as cards), Member Portal and Apply. Apply opens the Admissions page first; on phones
+ * and tablets it lives only in the menu.
+ */
+import Icon from "./Icon.astro";
+import { NAV, LINKS, SITE } from "../data/site";
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+/** The photo shown beside each menu's links. */
+const menuPhoto: Record<string, string> = {
+  "About": "/photos/members-together.webp",
+  "Our Work": "/photos/lab-bench-group.webp",
+  "Admissions": "/photos/forestry-team-sign.webp",
+};
+const isActive = (href?: string, items?: { href: string }[]) =>
+  (href && (path === href || path.startsWith(href + "/"))) || (items ?? []).some((i) => path === i.href || path.startsWith(i.href + "/"));
+---
+<header class="sticky top-0 z-50 px-3 pt-3 sm:px-4">
+  <div class="float relative mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-3 sm:px-5">
+    <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label={`${SITE.name} home`}>
+      <img src="/logo.png" alt="" width="42" height="42" class="h-9 w-9 sm:h-[42px] sm:w-[42px]" />
+      <span class="flex flex-col leading-none">
+        <span class="font-display text-[1.02rem] text-ink sm:text-[1.25rem]">Vitality Biosciences</span>
+        <span class="mt-1 font-display text-[0.64rem] tracking-[0.12em] text-forest uppercase">Bay Area</span>
+      </span>
+    </a>
+
+    <nav class="mx-auto hidden lg:block" aria-label="Main">
+      <ul class="flex items-center gap-0.5">
+        {NAV.map((n) => (
+          n.items ? (
+            <li class="group relative" data-menu>
+              <button type="button" aria-expanded="false" aria-haspopup="true"
+                class:list={["flex h-10 items-center gap-1 rounded-[10px] px-3 font-display text-[1rem] hover:bg-sage-50", isActive(undefined, n.items) ? "bg-sage-50 text-forest" : "text-ink"]}>
+                {n.label}<Icon name="chevron" size={15} class="mt-0.5 opacity-60" />
+              </button>
+              <div class="invisible absolute top-full left-1/2 -translate-x-1/2 pt-3 opacity-0 transition-opacity duration-100 group-data-[open]:visible group-data-[open]:opacity-100">
+                <div class="float grid w-[500px] grid-cols-[190px_1fr] gap-2 p-2">
+                  <img src={menuPhoto[n.label]} alt="" sizes="280px" class="h-full min-h-[200px] w-full rounded-[12px] object-cover" loading="lazy" />
+                  <ul class="flex flex-col justify-center py-2">
+                    {n.items.map((i) => (
+                      <li>
+                        <a href={i.href} aria-current={path === i.href ? "page" : undefined} class:list={["group/item flex items-center justify-between gap-3 rounded-[10px] px-4 py-2.5 font-display text-[1.1rem] leading-tight transition-colors hover:bg-sage-50 hover:text-forest", path === i.href ? "text-forest" : "text-ink"]}>
+                          {i.label}
+                          <Icon name={i.external ? "external" : "arrow"} size={15} class="shrink-0 text-forest opacity-0 transition group-hover/item:opacity-100" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          ) : (
+            <li>
+              <a href={n.href} class:list={["flex h-10 items-center rounded-[10px] px-3 font-display text-[1rem] hover:bg-sage-50", isActive(n.href) ? "bg-sage-50 text-forest" : "text-ink"]}>{n.label}</a>
+            </li>
+          )
+        ))}
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 lg:ml-0">
+      <a href={LINKS.portal} target="_blank" rel="noopener" class="btn btn-outline hidden h-10 px-3.5 text-[0.95rem] sm:inline-flex" aria-label="Member Portal"><Icon name="signin" size={16} /><span class="lg:hidden xl:inline">Member Portal</span></a>
+      <a href="/apply" class="btn btn-primary hidden h-10 px-5 text-[0.95rem] lg:inline-flex">Apply</a>
+      <button type="button" class="grid h-9 w-9 place-items-center rounded-[10px] border border-line sm:h-10 sm:w-10 lg:hidden" aria-label="Open Menu" aria-expanded="false" aria-controls="mobile-nav" data-mobile-toggle>
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav" class="float mx-auto mt-2 hidden max-h-[calc(100dvh-100px)] max-w-[1600px] overflow-y-auto overscroll-none px-5 py-2 lg:hidden" data-mobile-panel>
+    {NAV.map((n) => n.items ? (
+      <div class="border-b border-line py-4">
+        <p class="label">{n.label}</p>
+        <ul class="mt-2 grid grid-cols-2 gap-x-4">
+          {n.items.map((i) => <li><a href={i.href} class="block py-1.5 font-display text-[1.06rem]">{i.label}</a></li>)}
+        </ul>
+      </div>
+    ) : (
+      <a href={n.href} class="block border-b border-line py-3.5 font-display text-[1.1rem]">{n.label}</a>
+    ))}
+    <div class="grid grid-cols-2 gap-2 py-4">
+      <a href={LINKS.portal} target="_blank" rel="noopener" class="btn btn-outline">Member Portal</a>
+      <a href="/apply" class="btn btn-primary">Apply</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menus = [...document.querySelectorAll<HTMLElement>("[data-menu]")];
+  const close = (except?: HTMLElement) =>
+    menus.forEach((m) => { if (m !== except) { delete m.dataset.open; m.querySelector("button")?.setAttribute("aria-expanded", "false"); } });
+  let leaveTimer: number | undefined;
+  const openMenu = (m: HTMLElement) => {
+    clearTimeout(leaveTimer);
+    close(m);
+    m.dataset.open = "";
+    m.querySelector("button")?.setAttribute("aria-expanded", "true");
+  };
+  const hover = window.matchMedia("(hover: hover)").matches;
+  menus.forEach((m) => {
+    if (hover) {
+      m.addEventListener("mouseenter", () => openMenu(m));
+      m.addEventListener("mouseleave", () => { leaveTimer = window.setTimeout(() => close(), 120); });
+    }
+    m.addEventListener("focusin", () => openMenu(m));
+    const b = m.querySelector("button")!;
+    b.addEventListener("click", () => {
+      if (hover) { openMenu(m); return; }
+      const open = m.dataset.open === undefined;
+      close(m);
+      if (open) m.dataset.open = ""; else delete m.dataset.open;
+      b.setAttribute("aria-expanded", String(open));
+    });
+  });
+  document.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest("[data-menu]")) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+  const toggle = document.querySelector<HTMLButtonElement>("[data-mobile-toggle]");
+  const panel = document.querySelector<HTMLElement>("[data-mobile-panel]");
+  toggle?.addEventListener("click", () => {
+    const open = panel!.classList.toggle("hidden") === false;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close Menu" : "Open Menu");
+  });
+</script>

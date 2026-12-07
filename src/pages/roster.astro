@@ -1,0 +1,202 @@
+---
+/**
+ * Roster, laid out like a college football roster (after fightingirish.com): cards to start, a small card a person with
+ * the photo on top and any role as a tag on its corner where a jersey number would sit, then the name, the committee in
+ * small capitals as a position, and a line of facts: class and the year they joined Vitality. The List view puts the same
+ * in long rows, the role joined to the committee ("Captain · Initiatives Chair"). Seniors come first to start; the Sort
+ * menu also orders by first name, last name, committee or year joined. The Season menu lists past
+ * seasons, whose rosters are still to come. A photo not yet in public/roster shows a blank card with the logo. Choices go
+ * in the address.
+ */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import SectionPage from "../layouts/SectionPage.astro";
+import Photo from "../components/Photo.astro";
+import Choice from "../components/Choice.astro";
+import Icon from "../components/Icon.astro";
+import { ROSTER, ROSTER_YEAR } from "../data/site";
+
+const short = (c: string) => c.replace(/ Committee$/, "");
+const TAG: Record<string, string> = { Captain: "Captain", "Vice Captain": "Vice Captain", Secretary: "Secretary", "Committee Chair": "Chair" };
+// This season first, then the past ones, whose rosters are still to be added.
+const season = (start: number) => ({ value: `${start}-${String(start + 1).slice(2)}`, label: `${start}–${start + 1}` });
+const SEASONS = [ROSTER_YEAR, 2025, 2024, 2023, 2022].filter((y, i, all) => all.indexOf(y) === i).map(season);
+// In the list, a chair is named with the committee ("Resources Chair"); Captain, Vice Captain and Secretary come before it.
+const position = (committee: string, roles: string[]) =>
+  [...roles.filter((r) => r !== "Committee Chair"), roles.includes("Committee Chair") ? `${committee} Chair` : committee].join(" · ");
+const CLASSES = ["Senior", "Junior", "Sophomore", "Freshman"];
+// A class finishing school next summer is this season's seniors; one a year later, juniors; and so on.
+const classOf = (year?: number) => (year ? CLASSES[year - ROSTER_YEAR - 1] ?? null : null);
+const parts = (name: string) => { const w = name.split(" "); return { first: w[0], last: w.slice(-1)[0] }; };
+const people = ROSTER.flatMap((c, ci) => c.people.map((p) => {
+  const cls = classOf(p.classOf);
+  return { ...p, ...parts(p.name), committee: short(c.committee), position: position(short(c.committee), p.roles), ci, cls, clsRank: cls ? CLASSES.indexOf(cls) : CLASSES.length };
+})).sort((a, b) => a.clsRank - b.clsRank || a.last.localeCompare(b.last) || a.first.localeCompare(b.first));
+const photo = (slug: string) => (existsSync(join(process.cwd(), "public", "roster", `${slug}.webp`)) ? `/roster/${slug}.webp` : null);
+const keys = (p: (typeof people)[number]) => ({
+  "data-person": "", "data-first": p.first.toLowerCase(), "data-last": p.last.toLowerCase(), "data-committee": p.committee.toLowerCase(),
+  "data-ci": String(p.ci), "data-class": String(p.clsRank), "data-since": String(p.since),
+});
+const sep = "text-ink/25";
+// A name stays on one line: its type is as large as 1rem allows, and smaller when the name is longer than the card is wide
+// (Caudex runs about half an em a letter, so a name needs its length times that much of the card's width). That estimate is
+// what shows without the script; the script then measures each name and sets the largest size that fits.
+const fit = (name: string) => `font-size:min(1rem, ${(100 / (name.length * 0.52)).toFixed(2)}cqi)`;
+---
+<SectionPage title="Roster" description="The 2026–2027 roster of Vitality Biosciences Bay Area: every member with class, committee, role and the year they joined.">
+  {/* The view switch sits beside the title, as News' Topic menu does; Season and Sort share one row under it, on a
+      phone too. */}
+  <div slot="aside" role="group" aria-label="View" data-current class="flex h-9 rounded-[9px] border border-line bg-white p-0.5">
+    <button type="button" data-view="grid" aria-pressed="true" aria-label="Cards" title="Cards"
+      class="grid w-8 place-items-center rounded-[7px] text-muted hover:text-ink aria-pressed:bg-sage-50 aria-pressed:text-forest"><Icon name="grid" size={16} /></button>
+    <button type="button" data-view="list" aria-pressed="false" aria-label="List" title="List"
+      class="grid w-8 place-items-center rounded-[7px] text-muted hover:text-ink aria-pressed:bg-sage-50 aria-pressed:text-forest"><Icon name="list" size={16} /></button>
+  </div>
+  <div class="-mt-2 mb-7 flex flex-wrap items-center gap-2 md:-mt-4" data-roster-controls>
+    <Choice name="season" label="Season" options={SEASONS} />
+    <div data-current>
+      <Choice name="sort" label="Sort" options={[
+        { value: "class", label: "Class" }, { value: "first", label: "First Name" }, { value: "last", label: "Last Name" },
+        { value: "committee", label: "Committee" }, { value: "since", label: "Member Since" },
+      ]} />
+    </div>
+  </div>
+
+  <ul data-roster="grid" class="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
+    {people.map((p) => (
+      <li {...keys(p)} class="overflow-hidden rounded-[12px] border border-line bg-white">
+        <div class="relative">
+          <Photo src={photo(p.slug)} alt={p.name} blank ratio="4 / 5" position="center 22%" rounded={false} sizes="(min-width: 1024px) 200px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw" />
+          {p.roles.length > 0 && (
+            <span class="absolute right-2 bottom-2 flex flex-col items-end gap-1">
+              {p.roles.map((r) => <span class="rounded-[6px] bg-forest-900/92 px-2 py-1 font-display text-[0.74rem] leading-none text-white shadow-sm">{TAG[r] ?? r}</span>)}
+            </span>
+          )}
+        </div>
+        <div class="px-2.5 pt-2.5 pb-3 text-center" style="container-type:inline-size">
+          <p data-name class="overflow-hidden font-display leading-[1.375rem] whitespace-nowrap" style={fit(p.name)}>{p.name}</p>
+          <p class="mt-0.5 font-display text-[0.64rem] leading-snug tracking-[0.08em] text-forest uppercase">{p.committee}</p>
+          <p class="mt-1.5 text-[0.76rem] leading-snug text-muted">
+            {p.cls && <><span class="block sm:inline">{p.cls}</span><span class:list={[sep, "hidden sm:inline"]}> | </span></>}<span class="block sm:inline">Since {p.since}</span>
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  {/* The List view as fightingirish.com's: a long row a person, photo at the left, then the name and two short lines of facts. */}
+  <ul data-roster="list" hidden class="grid gap-2.5 lg:grid-cols-2 lg:gap-3">
+    {people.map((p) => (
+      <li {...keys(p)} class="flex items-stretch overflow-hidden rounded-[12px] border border-line bg-white">
+        <span class="block w-[4.25rem] shrink-0 sm:w-[4.75rem]"><Photo src={photo(p.slug)} alt="" blank ratio="4 / 5" position="center 22%" rounded={false} class="h-full" sizes="80px" /></span>
+        <span class="flex min-w-0 flex-col justify-center gap-0.5 px-4 py-2.5">
+          <span class="font-display text-[1.1rem] leading-tight">{p.name}</span>
+          <span class="text-[0.82rem] leading-snug text-muted">
+            {p.cls && <><span class="text-ink">{p.cls}</span><span class={sep}> • </span></>}Since {p.since}
+          </span>
+          <span class="font-display text-[0.7rem] leading-snug tracking-[0.08em] text-forest uppercase">{p.position}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+
+  <p data-roster-history hidden class="py-6 text-[1.02rem] text-muted">Historical rosters will be added soon.</p>
+
+</SectionPage>
+
+<script>
+  type State = { season: string; view: string; sort: string };
+  const CURRENT = document.querySelector<HTMLElement>("[data-choice=season] [role=option]")!.dataset.value!;
+  const DEFAULT: State = { season: CURRENT, view: "grid", sort: "class" };
+  const grid = document.querySelector<HTMLElement>("[data-roster=grid]")!;
+  const list = document.querySelector<HTMLElement>("[data-roster=list]")!;
+  const pastNote = document.querySelector<HTMLElement>("[data-roster-history]")!;
+  const menus = [...document.querySelectorAll<HTMLElement>("[data-choice]")];
+
+  // Orders: by class (seniors first, unknown last), the default; by first name; by last name; by committee (in the site's
+  // committee order); by when they joined (longest first). Ties go by last name.
+  const by = (a: HTMLElement, b: HTMLElement, sort: string) => {
+    const d = (k: string) => a.dataset[k]!.localeCompare(b.dataset[k]!);
+    const n = (k: string) => Number(a.dataset[k]) - Number(b.dataset[k]);
+    const name = d("last") || d("first");
+    if (sort === "first") return d("first") || d("last");
+    if (sort === "committee") return n("ci") || name;
+    if (sort === "class") return n("class") || name;
+    if (sort === "since") return n("since") || name;
+    return name;
+  };
+
+  const read = (): State => {
+    const q = new URLSearchParams(location.search);
+    const s: State = { ...DEFAULT };
+    for (const k of Object.keys(DEFAULT) as (keyof State)[]) if (q.get(k)) s[k] = q.get(k)!;
+    return s;
+  };
+
+  const apply = (s: State) => {
+    for (const box of [grid, list]) {
+      const items = [...box.querySelectorAll<HTMLElement>(":scope > [data-person]")];
+      items.sort((a, b) => by(a, b, s.sort)).forEach((el) => box.append(el));
+    }
+    const past = s.season !== CURRENT;
+    grid.hidden = past || s.view !== "grid";
+    list.hidden = past || s.view !== "list";
+    pastNote.hidden = !past;
+    document.querySelectorAll<HTMLElement>("[data-current]").forEach((el) => { el.hidden = past; });
+    document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === s.view)));
+    refit();
+    for (const m of menus) {
+      const value = s[m.dataset.choice as keyof State];
+      const options = [...m.querySelectorAll<HTMLButtonElement>("[role=option]")];
+      const chosen = options.find((o) => o.dataset.value === value) ?? options[0];
+      options.forEach((o) => o.setAttribute("aria-selected", String(o === chosen)));
+      m.querySelector("[data-choice-label]")!.textContent = chosen.textContent!.trim();
+      m.querySelector<HTMLSelectElement>("[data-choice-select]")!.value = chosen.dataset.value!;
+    }
+  };
+
+  let state = read();
+  const set = (change: Partial<State>) => {
+    state = { ...state, ...change };
+    apply(state);
+    const q = new URLSearchParams();
+    for (const k of Object.keys(DEFAULT) as (keyof State)[]) if (state[k] !== DEFAULT[k]) q.set(k, state[k]);
+    history.replaceState(null, "", q.toString() ? `?${q}` : location.pathname);
+  };
+
+  const close = (except?: HTMLElement) => menus.forEach((m) => {
+    if (m === except) return;
+    m.querySelector("[data-choice-list]")!.classList.add("hidden");
+    m.querySelector("[data-choice-button]")!.setAttribute("aria-expanded", "false");
+  });
+  for (const m of menus) {
+    const button = m.querySelector<HTMLButtonElement>("[data-choice-button]")!;
+    const listbox = m.querySelector<HTMLElement>("[data-choice-list]")!;
+    button.addEventListener("click", () => { close(m); const open = listbox.classList.toggle("hidden") === false; button.setAttribute("aria-expanded", String(open)); });
+    m.querySelectorAll<HTMLButtonElement>("[role=option]").forEach((o) => o.addEventListener("click", () => {
+      set({ [m.dataset.choice!]: o.dataset.value! });
+      close();
+      button.focus();
+    }));
+    // On a phone the phone's own picker does the choosing.
+    const select = m.querySelector<HTMLSelectElement>("[data-choice-select]")!;
+    select.addEventListener("change", () => set({ [m.dataset.choice!]: select.value }));
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.addEventListener("click", () => set({ view: b.dataset.view! })));
+  // Each card's name on one line at the largest size up to 1rem that fits the card, measured, and again when the cards
+  // change width.
+  const fitNames = () => grid.querySelectorAll<HTMLElement>("[data-name]").forEach((el) => {
+    if (!el.clientWidth) return;
+    el.style.fontSize = "1rem";
+    if (el.scrollWidth > el.clientWidth) el.style.fontSize = `${Math.floor((16 * el.clientWidth) / el.scrollWidth * 10) / 10}px`;
+  });
+  let pending = 0;
+  const refit = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(fitNames); };
+  new ResizeObserver(refit).observe(grid);
+  window.addEventListener("resize", refit);
+  document.fonts?.ready.then(refit);
+
+  document.addEventListener("click", (e) => { if (!menus.some((m) => m.contains(e.target as Node))) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  apply(state);
+</script>

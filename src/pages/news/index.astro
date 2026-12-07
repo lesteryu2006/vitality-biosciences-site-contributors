@@ -1,0 +1,74 @@
+---
+/**
+ * News, like a university newsroom: a banner as on the other pages, a Topic menu beside the title, the newest story large, then
+ * every other story as photo, date and headline in a grid. Whole items are links; no "Read Story" lines or tag lists.
+ */
+import Layout from "../../layouts/Layout.astro";
+import PageSheet from "../../components/PageSheet.astro";
+import Photo from "../../components/Photo.astro";
+import Choice from "../../components/Choice.astro";
+import { STORIES } from "../../data/stories";
+const tags = [...new Set(STORIES.flatMap((s) => s.tags))];
+const [first, ...rest] = STORIES;
+---
+<Layout title="News" description="News from Vitality Biosciences Bay Area in Fremont, California: lab projects, Envirothon and Forestry Challenge results, Research Workshops and service, written by members." image="/photos/sf-cover.webp" imageAlt="Vitality members together in San Francisco" crumbs={[{ name: "Home", path: "/" }, { name: "News", path: "/news" }]}>
+  <PageSheet title="News" photo="/photos/sf-cover.webp" photoAlt="Vitality members together in San Francisco" position="center 22%">
+    <Choice slot="aside" name="topic" label="Topic" align="right" options={[{ value: "", label: "All Topics" }, ...tags.map((t) => ({ value: t, label: t }))]} />
+
+    <a href={`/news/${first.slug}`} data-story={first.tags.join(",")} data-lead class="group block">
+      <Photo src={first.cover} alt={first.coverAlt} want={first.coverAlt} ratio="2 / 1" class="!rounded-[14px] transition-opacity group-hover:opacity-90" eager />
+      <div class="mt-6 grid gap-3 md:grid-cols-[1fr_minmax(0,0.9fr)] md:gap-12">
+        <div>
+          <p class="text-[0.92rem] text-muted">{first.date}</p>
+          <h2 class="mt-2 text-[1.9rem] leading-tight group-hover:text-forest md:text-[2.5rem]">{first.title}</h2>
+        </div>
+        <p class="text-[1.04rem] leading-relaxed text-slate md:pt-8">{first.summary}</p>
+      </div>
+    </a>
+
+    <ul data-grid class="mt-14 grid gap-x-8 gap-y-12 border-t border-line pt-12 data-[solo]:mt-0 data-[solo]:border-0 data-[solo]:pt-0 sm:grid-cols-2 lg:grid-cols-3">
+      {rest.map((s) => (
+        <li data-story={s.tags.join(",")}>
+          <a href={`/news/${s.slug}`} class="group block">
+            <Photo src={s.cover} alt={s.coverAlt} want={s.coverAlt} ratio="3 / 2" class="!rounded-[12px] transition-opacity group-hover:opacity-90" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+            <p class="mt-4 text-[0.88rem] text-muted">{s.date}</p>
+            <h3 class="mt-1.5 text-[1.3rem] leading-snug group-hover:text-forest">{s.title}</h3>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </PageSheet>
+</Layout>
+
+<script>
+  // The Topic menu is the roster's (Choice): the site's own list on a computer, the phone's picker on a phone. The choice
+  // goes in the address (/news?topic=Service), and such an address opens News on that topic.
+  const menu = document.querySelector<HTMLElement>("[data-choice=topic]")!;
+  const button = menu.querySelector<HTMLButtonElement>("[data-choice-button]")!;
+  const list = menu.querySelector<HTMLElement>("[data-choice-list]")!;
+  const label = menu.querySelector<HTMLElement>("[data-choice-label]")!;
+  const select = menu.querySelector<HTMLSelectElement>("[data-choice-select]")!;
+  const options = [...list.querySelectorAll<HTMLButtonElement>("[role=option]")];
+  const items = [...document.querySelectorAll<HTMLElement>("[data-story]")];
+  const lead = document.querySelector<HTMLElement>("[data-lead]")!;
+  const grid = document.querySelector<HTMLElement>("[data-grid]")!;
+  const open = (on: boolean) => { list.classList.toggle("hidden", !on); button.setAttribute("aria-expanded", String(on)); };
+  const show = (tag: string) => {
+    const chosen = options.find((o) => o.dataset.value === tag) ?? options[0];
+    tag = chosen.dataset.value!;
+    options.forEach((x) => x.setAttribute("aria-selected", String(x === chosen)));
+    label.textContent = chosen.textContent!.trim();
+    select.value = tag;
+    items.forEach((i) => { i.hidden = !!tag && !i.dataset.story!.split(",").includes(tag); });
+    // With the lead story filtered out, the grid starts at the top, without its rule.
+    if (lead.hidden) grid.dataset.solo = ""; else delete grid.dataset.solo;
+    history.replaceState(null, "", tag ? `?topic=${encodeURIComponent(tag)}` : location.pathname);
+  };
+  button.addEventListener("click", () => open(list.classList.contains("hidden")));
+  options.forEach((o) => o.addEventListener("click", () => { show(o.dataset.value!); open(false); button.focus(); }));
+  select.addEventListener("change", () => show(select.value));
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target as Node)) open(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
+  const start = new URLSearchParams(location.search).get("topic");
+  if (start) show(start);
+</script>

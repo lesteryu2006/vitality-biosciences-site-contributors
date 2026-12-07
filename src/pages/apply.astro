@@ -1,0 +1,55 @@
+---
+/**
+ * Admissions: everything a family needs before applying, then the application on the portal. Header Apply buttons
+ * land here first.
+ */
+import SectionPage from "../layouts/SectionPage.astro";
+import Icon from "../components/Icon.astro";
+import { ADMISSIONS, FAQ, LINKS, mail } from "../data/site";
+
+const steps = [
+  { title: "Join Interest List", text: "Hear first when applications open.", href: LINKS.interestForm, action: "Join Interest List", external: true },
+  { title: "Read Handbook", text: "The commitments, structure and standards of membership.", href: "/handbook", action: "Read Handbook" },
+  { title: "Apply", text: `Submit the ${ADMISSIONS.season} application in the Application Portal once it opens.`, href: LINKS.application, action: "Application Portal", external: true },
+];
+---
+<SectionPage title="Admissions" description="How to apply to Vitality Biosciences Bay Area in Fremont, California: the application steps and answers to common questions. 2027–28 applications open soon." photo="/photos/forestry-team-sign.webp" photoAlt="Vitality members together" position="center 38%">
+  <div class="rounded-2xl bg-sage-50 px-6 py-6 md:px-8">
+    <p class="label">{ADMISSIONS.season} Applications</p>
+    <p class="mt-1 font-display text-[1.9rem] leading-tight">{ADMISSIONS.open ? "Open" : "Coming Soon"}</p>
+    {ADMISSIONS.open && <p class="mt-2 text-slate">Apply through the Application Portal.</p>}
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href={LINKS.application} target="_blank" rel="noopener" class="btn btn-primary">Application Portal<Icon name="external" size={15} /></a>
+      <a href={LINKS.interestForm} class="btn btn-outline">Join Interest List</a>
+    </div>
+  </div>
+
+  <section class="mt-14">
+    <div class="rule-head"><h2>How To Apply</h2></div>
+    <ol class="mt-8 grid gap-4 md:grid-cols-3">
+      {steps.map((s, i) => (
+        <li class="flex flex-col rounded-2xl bg-band p-6">
+          <span class="font-display text-[2.4rem] leading-none text-sage">{i + 1}</span>
+          <h3 class="mt-4 text-[1.35rem]">{s.title}</h3>
+          <p class="mt-2 text-[0.95rem] leading-relaxed text-slate">{s.text}</p>
+          <a href={s.href} target={s.external ? "_blank" : undefined} rel={s.external ? "noopener" : undefined} class="more mt-auto pt-4">{s.action}<Icon name={s.external ? "external" : "arrow"} size={15} /></a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="mt-16">
+    <div class="rule-head"><h2>Questions</h2><a href={mail("Question about applying")} class="view-all">Email Us<Icon name="arrow" size={16} /></a></div>
+    <dl class="mt-4 max-w-3xl">
+      {FAQ.map((f) => (
+        <div class="border-b border-line py-6">
+          <dt class="font-display text-[1.3rem] leading-snug">{f.q}</dt>
+          <dd class="mt-2 text-[1rem] leading-[1.85] text-[#2b2d2b]">
+            {f.a}
+            {f.link && <a href={f.link.href} target="_blank" rel="noopener" class="more mt-3 flex w-fit">{f.link.label}<Icon name="external" size={14} /></a>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</SectionPage>

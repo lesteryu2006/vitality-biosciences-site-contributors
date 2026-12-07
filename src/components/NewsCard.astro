@@ -1,0 +1,23 @@
+---
+/** One news item: `card` (photo, date and title on a card), `feature` (large) or `row` (date and title only). */
+import Photo from "./Photo.astro";
+import type { Story } from "../data/stories";
+interface Props { story: Story; variant?: "feature" | "card" | "row"; class?: string }
+const { story, variant = "card", class: cls } = Astro.props;
+const href = `/news/${story.slug}`;
+---
+{variant === "row" ? (
+  <a href={href} class="group grid gap-1 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+    <span class="label pt-1 text-muted">{story.date}</span>
+    <span class="font-display text-[1.12rem] leading-snug group-hover:text-forest">{story.title}</span>
+  </a>
+) : (
+  <a href={href} class:list={["sheet lift group flex h-full flex-col overflow-hidden", cls]}>
+    <Photo src={story.cover} alt={story.coverAlt} want={story.coverAlt} ratio={variant === "feature" ? "16 / 10" : "3 / 2"} rounded={false} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+    <div class="flex flex-1 flex-col p-5 md:p-6">
+      <p class="text-[0.88rem] text-muted">{story.date}</p>
+      <h3 class:list={["mt-2 leading-snug group-hover:text-forest", variant === "feature" ? "text-[1.6rem]" : "text-[1.22rem]"]}>{story.title}</h3>
+      <p class="mt-2 line-clamp-2 text-[0.93rem] leading-relaxed text-slate">{story.summary}</p>
+    </div>
+  </a>
+)}
