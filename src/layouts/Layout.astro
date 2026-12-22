@@ -1,0 +1,132 @@
+---
+import "@fontsource/caudex/400.css";
+import "@fontsource/caudex/700.css";
+import "@fontsource/libre-baskerville/400.css";
+import "@fontsource/libre-baskerville/400-italic.css";
+import "@fontsource/libre-baskerville/700.css";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE } from "../data/site";
+import { ORIGIN, ORG_ID, SITE_ID, abs, pacificNoon, pagePath, previewImage, organization, website, breadcrumbs, type Crumb } from "../lib/seo";
+
+/**
+ * Every page's frame and head: title, description, canonical address, link previews (Open Graph and X), icons, the
+ * News feed, and structured data. The home page describes the organization and the site; other pages say where they
+ * sit (breadcrumbs); a news story is an article. `noindex` keeps a page out of search (Page Not Found).
+ */
+interface Props {
+  title?: string;
+  /** The tab and search title in full, when it should not be "Title · Vitality Biosciences Bay Area" (or shorter). */
+  fullTitle?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  crumbs?: Crumb[];
+  article?: { published?: string; section?: string; tags?: string[] };
+  noindex?: boolean;
+}
+const {
+  title,
+  description = "A science-for-service program in Fremont, California: members run lab and field research, compete in Envirothon and teach hands-on science to Bay Area families.",
+  image = "/photos/mission-peak.webp",
+  imageAlt = title ? `${title}, ${SITE.name}` : "The view over Fremont and San Francisco Bay",
+  crumbs,
+  article,
+  noindex = false,
+} = Astro.props;
+// Search results show about 60 characters of a title and name the site on their own line, so a long title (a news
+// headline) drops the site's name rather than lose its own words.
+const fullTitle =
+  Astro.props.fullTitle ??
+  (title ? ([`${title} · ${SITE.name}`, `${title} · ${SITE.short}`].find((t) => t.length <= 65) ?? title) : SITE.name);
+const path = pagePath(Astro.url.pathname);
+const canonical = abs(path);
+const preview = previewImage(image);
+const isHome = path === "/";
+const published = article?.published ? pacificNoon(article.published) : undefined;
+
+const graph: Record<string, unknown>[] = [];
+if (isHome) graph.push(organization, website);
+graph.push({
+  "@type": path === "/about/" ? "AboutPage" : path === "/news/" ? "CollectionPage" : "WebPage",
+  "@id": `${canonical}#webpage`,
+  url: canonical,
+  name: fullTitle,
+  description,
+  inLanguage: "en-US",
+  isPartOf: { "@id": SITE_ID },
+  about: { "@id": ORG_ID },
+  primaryImageOfPage: { "@type": "ImageObject", url: preview.url },
+  ...(crumbs ? { breadcrumb: { "@id": `${canonical}#breadcrumb` } } : {}),
+});
+if (crumbs) graph.push({ ...breadcrumbs(crumbs), "@id": `${canonical}#breadcrumb` });
+if (article && title) {
+  graph.push({
+    "@type": "NewsArticle",
+    "@id": `${canonical}#article`,
+    mainEntityOfPage: { "@id": `${canonical}#webpage` },
+    headline: title.length > 110 ? `${title.slice(0, 107).trimEnd()}…` : title,
+    name: title,
+    description,
+    image: [preview.url, abs(image)],
+    ...(published ? { datePublished: published } : {}),
+    author: { "@type": "Organization", "@id": ORG_ID, name: SITE.name, url: `${ORIGIN}/` },
+    publisher: { "@type": "Organization", "@id": ORG_ID, name: SITE.name, logo: { "@type": "ImageObject", url: abs("/icon-512.png") } },
+    articleSection: article.section ?? "News",
+    ...(article.tags?.length ? { keywords: article.tags.join(", ") } : {}),
+    inLanguage: "en-US",
+    isPartOf: { "@id": SITE_ID },
+  });
+}
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+---
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
+    <meta name="author" content={SITE.name} />
+    <meta name="geo.region" content="US-CA" />
+    <meta name="geo.placename" content="Fremont, California" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} News`} href="/rss.xml" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={preview.url} />
+    {preview.width && <meta property="og:image:width" content={String(preview.width)} />}
+    {preview.height && <meta property="og:image:height" content={String(preview.height)} />}
+    <meta property="og:image:alt" content={imageAlt} />
+    {published && <meta property="article:published_time" content={published} />}
+    {article && <meta property="article:section" content={article.section ?? "News"} />}
+    {article?.tags?.map((t) => <meta property="article:tag" content={t} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? SITE.name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={preview.url} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-sm focus:bg-white focus:px-4 focus:py-2">Skip To Content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>

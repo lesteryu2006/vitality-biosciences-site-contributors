@@ -1,0 +1,88 @@
+---
+/** A news story as a floating page: the cover photo, then the story on a sheet floating over its lower edge. */
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import Photo from "../../components/Photo.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import { STORIES, type Story } from "../../data/stories";
+import { isoDate } from "../../lib/seo";
+
+export function getStaticPaths() {
+  return STORIES.map((story) => ({ params: { slug: story.slug }, props: { story } }));
+}
+const { story } = Astro.props as { story: Story };
+const i = STORIES.indexOf(story);
+const more = [1, 2, 3].map((k) => STORIES[(i + k) % STORIES.length]);
+const days = story.sections.filter((s) => s.heading);
+---
+<Layout title={story.title} description={story.summary} image={story.cover ?? undefined} imageAlt={story.coverAlt}
+  crumbs={[{ name: "Home", path: "/" }, { name: "News", path: "/news" }, { name: story.title, path: `/news/${story.slug}` }]}
+  article={{ published: isoDate(story.date), tags: story.tags }}>
+  <div class="px-3 pt-3 sm:px-4">
+    <div class="relative mx-auto h-[260px] max-w-[1600px] overflow-hidden rounded-[20px] bg-night sm:h-[340px] md:h-[440px]">
+      {story.cover
+        ? <img src={story.cover} alt={story.coverAlt} class="h-full w-full object-cover" fetchpriority="high" />
+        : <Photo alt={story.coverAlt} want={story.coverAlt} ratio="auto" rounded={false} class="h-full" />}
+    </div>
+  </div>
+
+  <div class="wrap relative z-10 -mt-20 md:-mt-32">
+    <article class="sheet mx-auto max-w-[920px] px-5 py-8 sm:px-10 md:px-14 md:py-12">
+      <p class="text-[0.95rem] text-muted">{story.date} · {story.tags.join(", ")}</p>
+      <h1 class="mt-4 text-[2.1rem] md:text-[2.9rem]">{story.title}</h1>
+      <p class="mt-4 text-[1.1rem] leading-relaxed text-slate">{story.summary}</p>
+      {story.coverCaption && <p class="mt-3 text-[0.84rem] text-muted">Photo: {story.coverCaption}</p>}
+
+      {days.length > 2 && (
+        <nav class="mt-8 rounded-2xl bg-band p-5" aria-label="Contents">
+          <p class="label">Contents</p>
+          <ol class="mt-2 grid gap-x-6 sm:grid-cols-2">
+            {days.map((d, n) => <li><a href={`#part-${n + 1}`} class="block py-1.5 text-[0.93rem] text-slate hover:text-forest">{d.heading}</a></li>)}
+          </ol>
+        </nav>
+      )}
+
+      <div class="prose-v mt-8">
+        {story.intro.map((p, n) => <p class:list={[n === 0 && "text-[1.1rem] leading-[1.8] text-ink"]}>{p}</p>)}
+      </div>
+
+      {story.sections.map((s) => (
+        <section id={s.heading ? `part-${days.indexOf(s) + 1}` : undefined} class="mt-10">
+          {s.heading && <h2 class="text-[1.5rem]">{s.heading}</h2>}
+          {s.paragraphs.length > 0 && <div class="prose-v mt-4">{s.paragraphs.map((p) => <p>{p}</p>)}</div>}
+          {s.photo && (
+            <figure class="mt-6">
+              <Photo src={s.photo.src} alt={s.photo.alt} ratio="3 / 2" sizes="(min-width: 920px) 800px, 100vw" />
+              {s.photo.alt.length > 30 && <figcaption class="mt-2.5 text-[0.84rem] leading-snug text-muted">{s.photo.alt}.</figcaption>}
+            </figure>
+          )}
+        </section>
+      ))}
+
+      {story.extra?.map((x) => (
+        <figure class="mt-10">
+          <img src={x.src} alt={x.alt} sizes="(min-width: 560px) 520px, 100vw" class="mx-auto w-full max-w-[520px] rounded-2xl border border-line" loading="lazy" />
+          {x.caption && <figcaption class="mt-2.5 text-center text-[0.84rem] text-muted">{x.caption}</figcaption>}
+        </figure>
+      ))}
+
+      {story.outro && <div class="prose-v mt-10 border-t border-line pt-8">{story.outro.map((p) => <p>{p}</p>)}</div>}
+
+      {story.gallery && (
+        <section class="mt-12" aria-label="Photos">
+          <h2 class="text-[1.5rem]">Photos</h2>
+          <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
+            {story.gallery.map((g) => <Photo src={g.src} alt={g.alt} ratio="4 / 3" sizes="(min-width: 768px) 280px, 50vw" />)}
+          </div>
+        </section>
+      )}
+    </article>
+  </div>
+
+  <section class="wrap mt-14">
+    <div class="rule-head"><h2>More News</h2><a href="/news" class="view-all">All News<Icon name="arrow" size={16} /></a></div>
+    <div class="mt-8 grid gap-6 md:grid-cols-3">
+      {more.map((s) => <NewsCard story={s} />)}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,15 @@
+---
+/** An inner page as a floating sheet over a rounded photo. Each page stands on its own: no breadcrumbs or section tabs
+ * on the page (search engines get Home › Title as structured data). */
+import Layout from "./Layout.astro";
+import PageSheet from "../components/PageSheet.astro";
+interface Props { title: string; fullTitle?: string; description?: string; lead?: string; image?: string; photo?: string; photoAlt?: string; position?: string }
+const { title, fullTitle, description, lead, image, photo, photoAlt, position } = Astro.props;
+const crumbs = [{ name: "Home", path: "/" }, { name: title, path: Astro.url.pathname }];
+---
+<Layout title={title} fullTitle={fullTitle} description={description} image={image ?? photo} imageAlt={photoAlt} crumbs={crumbs}>
+  <PageSheet title={title} lead={lead} photo={photo} photoAlt={photoAlt} position={position}>
+    {Astro.slots.has("aside") && <Fragment slot="aside"><slot name="aside" /></Fragment>}
+    <slot />
+  </PageSheet>
+</Layout>

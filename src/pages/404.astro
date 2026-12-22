@@ -1,0 +1,13 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageSheet from "../components/PageSheet.astro";
+---
+<Layout title="Page Not Found" noindex>
+  <PageSheet title="Page Not Found">
+    <p class="text-[1.1rem] text-slate">This page moved or never existed.</p>
+    <div class="mt-8 flex gap-3">
+      <a href="/" class="btn btn-primary">Home</a>
+      <a href="/news" class="btn btn-outline">News</a>
+    </div>
+  </PageSheet>
+</Layout>

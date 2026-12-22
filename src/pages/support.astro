@@ -1,0 +1,28 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageSheet from "../components/PageSheet.astro";
+import Print from "../components/Print.astro";
+import { mail, SITE } from "../data/site";
+
+const give = [
+  { label: "Give", subject: "Making a gift to Vitality Biosciences" },
+  { label: "Sponsor", subject: "Sponsoring Vitality Biosciences" },
+  { label: "Partner", subject: "Partnering with Vitality Biosciences" },
+];
+---
+<Layout title="Support" description="Support Vitality Biosciences Bay Area: give, sponsor or partner to fund our science for service in Fremont and the Bay Area." image="/photos/workshops-01.webp" imageAlt="Workshop participants with Vitality members after their final presentation" crumbs={[{ name: "Home", path: "/" }, { name: "Support", path: "/support" }]}>
+  <PageSheet title="Support Vitality" photo="/photos/workshops-01.webp" photoAlt="Workshop participants with Vitality members after their final presentation" position="center 40%">
+    <p class="max-w-2xl text-[1.3rem] leading-[1.7] text-ink md:text-[1.5rem]">Fund our science for service.</p>
+    <p class="mt-3 max-w-2xl text-[1.05rem] leading-relaxed text-slate">Gifts cover the lab supplies, equipment and travel that members use to serve. Labs, companies, schools and charities can also host a project, collaborate with members or bring an idea of their own. We are always willing to listen and to find a way to serve.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      {give.map((w, i) => <a href={mail(w.subject)} class:list={["btn", i === 0 ? "btn-primary" : "btn-outline"]}>{w.label}</a>)}
+    </div>
+    <p class="mt-6 text-[0.92rem] text-muted"><a href={mail("Question about giving")} class="link">{SITE.email}</a></p>
+
+    <div class="mt-14 grid gap-6 px-2 sm:grid-cols-3 sm:gap-8">
+      <Print src="/photos/lab-pipetting.webp" alt="A member pipetting at the bench" ratio="4 / 5" position="center 30%" tilt="left" />
+      <Print src="/photos/leaf-farm-1.webp" alt="LEAF urban farm, where members volunteered" ratio="4 / 5" tilt="right" class="sm:mt-8" />
+      <Print src="/photos/workshop-mai-gel-demo.webp" alt="Mai teaching workshop participants" ratio="4 / 5" position="center 35%" tilt="left" />
+    </div>
+  </PageSheet>
+</Layout>

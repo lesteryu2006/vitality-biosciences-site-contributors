@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+preview/
+# Photo copies made after each build (scripts/postbuild.mjs)
+.cache/
+# News copied from MyVitality at build time (scripts/fetch-news.mjs)
+src/data/portal-news.json
+public/news-photos/
+public/news-version.txt

@@ -1,0 +1,37 @@
+---
+/** Competitions: each one with what it tests, its results by year, and a photo. Service comes first elsewhere; here members test their science against peers. */
+import SectionPage from "../layouts/SectionPage.astro";
+import Print from "../components/Print.astro";
+import Icon from "../components/Icon.astro";
+import { COMPETITIONS } from "../data/site";
+---
+<SectionPage title="Competitions" description="Envirothon, the Forestry Challenge and CNSI Nanovation. Vitality Biosciences Bay Area placed first overall at the 2026 Envirothon California state championship." photo="/photos/ncf-field-2.webp" photoAlt="Members at a field station" position="center 22%">
+  <p class="max-w-3xl text-[1.2rem] leading-[1.75] text-ink">Members compete as teams, applying their science to real-world problems in environmental and innovation competitions.</p>
+
+  {COMPETITIONS.map((c, i) => (
+    <section class="mt-14 grid gap-8 border-t border-line pt-10 md:grid-cols-[1fr_0.9fr] md:gap-12">
+      <div>
+        <h2 class="text-[1.9rem] leading-tight md:text-[2.2rem]">{c.name}</h2>
+        <p class="mt-2 text-[0.98rem] text-slate">{c.kind} · {c.focus}</p>
+        {c.results.length > 0 ? (
+          <table class="mt-7 w-full text-left">
+            <thead><tr class="border-b border-line text-[0.85rem] text-muted"><th class="pb-2 font-normal">Result</th><th class="pb-2 font-normal">Event</th></tr></thead>
+            <tbody>
+              {c.results.map((r) => (
+                <tr class="border-b border-line align-top">
+                  <td class="py-3.5 pr-4 font-display text-[1.2rem] whitespace-nowrap text-forest">{r.place}</td>
+                  <td class="py-3.5"><a href={`/news/${r.story}`} class="group inline-flex items-baseline gap-1.5 text-[0.98rem] hover:text-forest">{r.event}<Icon name="arrow" size={14} class="translate-y-0.5 opacity-0 transition group-hover:opacity-100" /></a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p class="mt-7 text-[0.98rem] text-muted">Results to come.</p>
+        )}
+      </div>
+      {c.photo && <Print src={c.photo} alt={c.photoAlt} tilt={i % 2 === 1 ? "right" : "left"} class="self-start" />}
+    </section>
+  ))}
+
+  <p class="mt-14 rounded-2xl bg-band px-7 py-6 text-center font-display text-[1.25rem] text-ink">More competitions coming soon.</p>
+</SectionPage>

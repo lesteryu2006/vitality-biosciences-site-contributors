@@ -1,0 +1,9 @@
+---
+/** A photo pinned like a print: white border, tape, a slight tilt. No caption. */
+interface Props { src: string; alt: string; tilt?: "left" | "right" | "none"; ratio?: string; position?: string; class?: string; eager?: boolean; sizes?: string }
+const { src, alt, tilt = "left", ratio = "4 / 3", position = "center", class: cls = "", eager = false, sizes = "(min-width: 1024px) 440px, (min-width: 640px) 50vw, 90vw" } = Astro.props;
+const rot = tilt === "left" ? "-rotate-[2deg]" : tilt === "right" ? "rotate-[2.5deg]" : "";
+---
+<figure class:list={["pinned", rot, cls]}>
+  <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" sizes={sizes} style={`aspect-ratio:${ratio};object-position:${position}`} />
+</figure>

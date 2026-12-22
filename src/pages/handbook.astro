@@ -1,0 +1,61 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import PageSheet from "../components/PageSheet.astro";
+import { Content, getHeadings } from "../content/handbook.md";
+import { LINKS } from "../data/site";
+
+const headings = getHeadings();
+type Chapter = { slug: string; text: string; sections: { slug: string; text: string }[] };
+const chapters: Chapter[] = [];
+for (const h of headings) {
+  if (h.depth === 1) chapters.push({ slug: h.slug, text: h.text, sections: [] });
+  else if (h.depth === 2 && chapters.length) chapters[chapters.length - 1].sections.push({ slug: h.slug, text: h.text });
+}
+---
+<Layout title="Handbook" description="The Vitality Handbook, 2026 to 2027 Edition: the commitments, structure and standards of membership in Vitality Biosciences Bay Area." crumbs={[{ name: "Home", path: "/" }, { name: "Handbook", path: "/handbook" }]}>
+  <PageSheet title="Vitality Handbook" lead="2026 To 2027 Edition">
+    <a slot="head" href={`${LINKS.portal}/apply/handbook`} target="_blank" rel="noopener" class="btn btn-outline mt-6">Open In Portal<Icon name="external" size={15} /></a>
+  <div class="grid gap-10 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-14">
+    <!-- Contents: a drop-down on phones, a side index on wide screens -->
+    <aside class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-140px)] lg:self-start lg:overflow-y-auto lg:overscroll-none lg:rounded-2xl lg:bg-band lg:p-3">
+      <details class="group rounded-2xl border border-line lg:border-0" open data-toc>
+        <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-display text-[1.1rem] lg:hidden">
+          Contents<Icon name="chevron" size={18} class="transition group-open:rotate-180" />
+        </summary>
+        <p class="hidden px-2 pt-1 label lg:block">Contents</p>
+        <ol class="border-t border-line px-3 pb-3 lg:mt-2 lg:border-0 lg:px-0 lg:pb-0">
+          {chapters.map((c, n) => (
+            <li>
+              <a href={`#${c.slug}`} data-chapter={c.slug} class="flex gap-3 rounded-[10px] px-2 py-1.5 text-[0.88rem] leading-snug text-slate hover:bg-white hover:text-ink data-[active]:bg-white data-[active]:text-forest data-[active]:shadow-sm">
+                <span class="w-5 shrink-0 text-right font-display text-muted">{n + 1}</span>{c.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </aside>
+
+    <article class="prose-v max-w-[720px]" data-handbook>
+      <Content />
+    </article>
+  </div>
+  </PageSheet>
+</Layout>
+
+<script>
+  // Marks the chapter being read in the side index; on phones, closes the contents after a jump.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>("[data-chapter]")].map((a) => [a.dataset.chapter!, a]));
+  const heads = [...document.querySelectorAll<HTMLElement>("[data-handbook] h1")];
+  const mark = (id: string) => links.forEach((a, k) => (k === id ? (a.dataset.active = "") : delete a.dataset.active));
+  const io = new IntersectionObserver((es) => {
+    const top = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (top) mark(top.target.id);
+  }, { rootMargin: "-90px 0px -70% 0px" });
+  heads.forEach((h) => io.observe(h));
+  const toc = document.querySelector<HTMLDetailsElement>("[data-toc]")!;
+  if (window.matchMedia("(max-width: 1023px)").matches) toc.open = false;
+  toc.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a") && window.matchMedia("(max-width: 1023px)").matches) toc.open = false;
+  });
+</script>

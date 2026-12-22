@@ -1,0 +1,5 @@
+# Vitality Biosciences Bay Area. Every page is open to search engines.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.vitalitybiosciences.org/sitemap-index.xml
