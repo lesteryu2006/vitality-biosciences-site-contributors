@@ -13,7 +13,7 @@ const pages: [string, string, string][] = [
   ["Roster", "/roster/", "The current members, with class, committee and role."],
   ["Research", "/research/", "Lab projects and field work by members."],
   ["Competitions", "/competitions/", "Envirothon, the Forestry Challenge and the CNSI Nanovation Competition."],
-  ["Research Workshops", "/workshops/", "Hands-on science taught by members to grades 6–8 in a BSL-2 laboratory."],
+  ["Research Workshops", "/workshops/", "Hands-on science taught by members to grades K–8 in a BSL-2 laboratory."],
   ["News", "/news/", "Stories written by members."],
   ["Admissions", "/apply/", "How to apply."],
   ["Handbook", "/handbook/", "The Vitality Handbook: the commitments, structure and standards of membership."],
